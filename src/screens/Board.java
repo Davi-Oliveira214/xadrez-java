@@ -24,10 +24,18 @@ public class Board extends JPanel {
 
                 if (mouseX >= piece.getMinX() && mouseX <= piece.getMaxX()) {
                     if (mouseY >= piece.getMinY() && mouseY <= piece.getMaxY()) {
-                        piece.stepsWalkVertical(true);
-                        pintar(getGraphics());
+                        piece.setVisibleRange(!piece.isVisibleRange());
                     }
                 }
+
+                if (mouseX >= piece.getMinX() && mouseX <= piece.getMaxX() && piece.isVisibleRange()) {
+                    if (mouseY >= piece.getMinNextPosition() && mouseY <= piece.getMaxNextPosition()) {
+                        piece.stepsWalkVertical(true);
+                        piece.setVisibleRange(false);
+                    }
+                }
+
+                repaint();
             }
         });
     }
@@ -47,13 +55,10 @@ public class Board extends JPanel {
 
         g2d.setColor(Color.BLUE);
         g2d.fillRect(this.piece.getMinX(), this.piece.getMinY(), piece.getWidth(), piece.getHeight());
-    }
 
-    private void pintar(Graphics g) {
-        Graphics2D g2d = (Graphics2D) g;
-
-        g2d.setColor(Color.BLUE);
-        g2d.fillRect(this.piece.getMinX(), this.piece.getMinY(), piece.getWidth(), piece.getHeight());
-        repaint();
+        if (piece.isVisibleRange()) {
+            g2d.setColor(Color.GRAY);
+            g2d.fillOval((this.piece.getMinX() + (this.piece.getHeight() / 3)), this.piece.getMinNextPosition(), (piece.getWidth() / 2), (piece.getHeight() / 2));
+        }
     }
 }
