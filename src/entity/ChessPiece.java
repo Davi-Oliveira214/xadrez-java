@@ -3,7 +3,7 @@ package entity;
 import interfaces.Chess;
 
 public class ChessPiece extends Chess {
-    public ChessPiece(int HOMES, int points, int walksX, int walksY) {
-        super(HOMES, points, walksX, walksY);
+    public ChessPiece(int HOMES, int points, int boardX, int boardY, TeamEnum teamEnum) {
+        super(HOMES, points, boardX, boardY, teamEnum);
     }
 }

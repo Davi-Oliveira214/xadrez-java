@@ -1,18 +1,30 @@
 package interfaces;
 
+import entity.TeamEnum;
+
+import java.awt.*;
+
 import static utils.SizesGame.TILE_SCALE;
 
 public abstract class Chess {
-    private final int HOMES, POINTS;
-    private int walksX, walksY;
+    private final int HOMES;
+    private final int POINTS;
+
+    private int boardX;
+    private int boardY;
+
     private final double SUBTRACTION = 1.2;
+
     private boolean visibleRange = false;
 
-    public Chess(int HOMES, int points, int walksX, int walksY) {
+    private final TeamEnum team;
+
+    public Chess(int HOMES, int points, int boardX, int boardY, TeamEnum teamEnum) {
         this.HOMES = HOMES;
         this.POINTS = points;
-        this.walksX = walksX;
-        this.walksY = walksY;
+        this.boardX = boardX;
+        this.boardY = boardY;
+        this.team = teamEnum;
     }
 
     public int getHOMES() {
@@ -23,6 +35,10 @@ public abstract class Chess {
         return POINTS;
     }
 
+    public TeamEnum getTeam() {
+        return team;
+    }
+
     public int getWidth() {
         return (int) (TILE_SCALE / SUBTRACTION);
     }
@@ -31,46 +47,47 @@ public abstract class Chess {
         return (int) (TILE_SCALE / SUBTRACTION);
     }
 
-    public void stepsWalkVertical(boolean direction) {
-        if (direction) this.walksY += HOMES;
-        else this.walksY -= HOMES;
+    public void stepsWalkVertical() {
+        if (team == TeamEnum.BLACK) boardY += HOMES;
+        else boardY -= HOMES;
     }
 
-    public void stepsWalkHorizontal(boolean direction) {
-        if (direction) this.walksX += HOMES;
-        else this.walksX -= HOMES;
+    public void stepsWalkHorizontal() {
+        if (team == TeamEnum.BLACK) boardX += HOMES;
+        else boardX -= HOMES;
+    }
+
+    public int getBoardX() {
+        return boardX;
+    }
+
+    public int getBoardY() {
+        return boardY;
     }
 
     public int getMinX() {
-        return ((TILE_SCALE - this.getWidth()) / 2) + (TILE_SCALE * this.getWalksX());
+        return ((TILE_SCALE - getWidth()) / 2) + (TILE_SCALE * boardX);
     }
 
     public int getMaxX() {
-        return this.getMinX() + this.getWidth();
+        return getMinX() + getWidth();
     }
 
     public int getMinY() {
-        return ((TILE_SCALE - this.getHeight()) / 2) + (TILE_SCALE * this.getWalksY());
+        return ((TILE_SCALE - getHeight()) / 2) + (TILE_SCALE * boardY);
     }
 
     public int getMaxY() {
-        return this.getMinY() + this.getHeight();
+        return getMinY() + getHeight();
     }
 
     public int getMinNextPosition() {
-        return ((TILE_SCALE - this.getHeight()) / 2) + (TILE_SCALE * (this.getHOMES() + this.getWalksY())) + (this.getHeight() / 3);
+        int nextY = team == TeamEnum.BLACK ? boardY + HOMES : boardY - HOMES;
+        return ((TILE_SCALE - getHeight()) / 2) + (TILE_SCALE * (nextY)) + (getHeight() / 3);
     }
 
     public int getMaxNextPosition() {
-        return getMinNextPosition() + this.getHeight();
-    }
-
-    public int getWalksX() {
-        return walksX;
-    }
-
-    public int getWalksY() {
-        return walksY;
+        return getMinNextPosition() + getHeight() / 2;
     }
 
     public boolean isVisibleRange() {
@@ -79,5 +96,16 @@ public abstract class Chess {
 
     public void setVisibleRange(boolean visibleRange) {
         this.visibleRange = visibleRange;
+    }
+
+    public Rectangle getCircle() {
+        int x = getMinX() + (getWidth() / 4);
+
+        int y = this.getMinNextPosition();
+
+        int width = getWidth() / 2;
+        int height = getHeight() / 2;
+
+        return new Rectangle(x, y, width, height);
     }
 }
