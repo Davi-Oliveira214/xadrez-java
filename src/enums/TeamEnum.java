@@ -1,4 +1,4 @@
-package entity;
+package enums;
 
 public enum TeamEnum {
     WHITE("brancas"),

@@ -1,7 +1,8 @@
 package screens;
 
-import entity.ChessPiece;
-import entity.TeamEnum;
+import enums.TeamEnum;
+import pieces.Pawn;
+import pieces.Piece;
 
 import javax.swing.*;
 import java.awt.*;
@@ -11,68 +12,43 @@ import java.awt.event.MouseEvent;
 import static utils.SizesGame.*;
 
 public class Board extends JPanel {
-    ChessPiece[][] board = new ChessPiece[8][8];
+    private final Piece[][] board = new Piece[8][8];
+    private boolean click = false;
+    private int mousePositionX = 0;
+    private int mousePositionY = 0;
+    private TeamEnum teamOn = TeamEnum.WHITE;
 
     public Board() {
         this.setPreferredSize(DIMENSION);
 
-        for (int i = 0; i < 8; i++) {
-            for (int l = 0; l < 8; l++) {
-                if (l < 2) board[i][l] = new ChessPiece(1, 10, i, l, TeamEnum.BLACK);
-                else if (l > 5) board[i][l] = new ChessPiece(1, 10, i, l, TeamEnum.WHITE);
+        for (int x = 0; x < TILES; x++) {
+            for (int y = 0; y < TILES; y++) {
+                if (y == 1 || y == 6) board[x][y] = new Pawn(x, y, y == 1 ? TeamEnum.BLACK : TeamEnum.WHITE);
             }
         }
 
-        this.setBackground(Color.lightGray);
-        final ChessPiece[] selectedPiece = new ChessPiece[1];
-
+        Piece[] piece = new Piece[1];
         this.addMouseListener(new MouseAdapter() {
-
             @Override
             public void mouseClicked(MouseEvent e) {
                 int mouseX = e.getX();
                 int mouseY = e.getY();
 
-                int positionX = mouseX / TILE_SCALE;
-                int positionY = mouseY / TILE_SCALE;
+                mousePositionX = mouseX / TILE_SCALE;
+                mousePositionY = mouseY / TILE_SCALE;
 
-                if (positionX < 0 || positionX >= 8 || positionY < 0 || positionY >= 8) {
-                    return;
+                if (board[mousePositionX][mousePositionY] != null && board[mousePositionX][mousePositionY].getTEAM() == teamOn) {
+                    piece[0] = board[mousePositionX][mousePositionY];
+                    click = !click;
                 }
 
-                ChessPiece clickedPiece = board[positionX][positionY];
-
-                if (clickedPiece != null) {
-                    selectedPiece[0] = clickedPiece;
-
-                    if (mouseX >= clickedPiece.getMinX()
-                            && mouseX <= clickedPiece.getMaxX()
-                            && mouseY >= clickedPiece.getMinY()
-                            && mouseY <= clickedPiece.getMaxY()) {
-
-                        clickedPiece.setVisibleRange(!clickedPiece.isVisibleRange());
+                if (piece[0] != null && click) {
+                    if (piece[0].eat(board, mousePositionX, mousePositionY) || piece[0].mover(board, mousePositionY)) {
+                        teamOn = teamOn == TeamEnum.WHITE ? TeamEnum.BLACK : TeamEnum.WHITE;
+                        click = !click;
                     }
                 }
 
-                if (selectedPiece[0] != null && selectedPiece[0].isVisibleRange()) {
-                    Rectangle circle = selectedPiece[0].getCircle();
-
-                    if (circle.contains(mouseX, mouseY)) {
-                        int oldX = selectedPiece[0].getBoardX();
-                        int oldY = selectedPiece[0].getBoardY();
-
-                        board[oldX][oldY] = null;
-
-                        selectedPiece[0].stepsWalkVertical();
-
-                        int newX = selectedPiece[0].getBoardX();
-                        int newY = selectedPiece[0].getBoardY();
-
-                        board[newX][newY] = selectedPiece[0];
-
-                        selectedPiece[0].setVisibleRange(false);
-                    }
-                }
 
                 repaint();
             }
@@ -85,36 +61,35 @@ public class Board extends JPanel {
 
         Graphics2D g2d = (Graphics2D) g;
 
-        for (int i = 0; i < TILES; i++) {
-            for (int l = 0; l < TILES; l++) {
-                g2d.setColor(Color.BLUE);
-                g2d.drawRect((i * TILE_SCALE), (l * TILE_SCALE), TILE_SCALE, TILE_SCALE);
+        g2d.setColor(Color.BLUE);
+        for (int y = 0; y < TILES; y++) {
+            for (int x = 0; x < TILES; x++) {
+                g2d.drawRect((x * TILE_SCALE), (y * TILE_SCALE), TILE_SCALE, TILE_SCALE);
             }
         }
 
-        generatePiece(g2d);
-    }
+        for (int x = 0; x < TILES; x++) {
+            for (int y = 0; y < TILES; y++) {
+                if (this.board[x][y] != null) {
+                    Piece piece = this.board[x][y];
 
-    private void generatePiece(Graphics2D g2d) {
-        for (int x = 0; x < 8; x++) {
-            for (int y = 0; y < 8; y++) {
-                ChessPiece chessPiece = board[x][y];
+                    int centralX = ((TILE_SCALE - piece.getSize()) / 2) + (TILE_SCALE * piece.getBoardX());
+                    int centralY = ((TILE_SCALE - piece.getSize()) / 2) + (TILE_SCALE * piece.getBoardY());
 
-                if (chessPiece == null)
-                    continue;
-
-                g2d.setColor(chessPiece.getTeam() == TeamEnum.BLACK ? Color.BLACK : Color.WHITE);
-
-                g2d.fillRect(chessPiece.getMinX(), chessPiece.getMinY(), chessPiece.getWidth(), chessPiece.getHeight());
-
-                if (chessPiece.isVisibleRange()) {
-
-                    Rectangle circle = chessPiece.getCircle();
-
-                    g2d.setColor(Color.GRAY);
-
-                    g2d.fillOval(circle.x, circle.y, circle.width, circle.height);
+                    g2d.setColor((piece.getTEAM() == TeamEnum.BLACK ? Color.BLACK : Color.WHITE));
+                    g2d.fillRect(centralX, centralY, piece.getSize(), piece.getSize());
                 }
+            }
+        }
+
+        var nullAndTeam = board[mousePositionX][mousePositionY] != null && board[mousePositionX][mousePositionY].getTEAM() == teamOn;
+        if (click && nullAndTeam) {
+            for (Point moves : board[mousePositionX][mousePositionY].moves(board)) {
+                int centralX = ((TILE_SCALE / 4) + (TILE_SCALE * moves.x));
+                int centralY = ((TILE_SCALE / 4) + (TILE_SCALE * moves.y));
+
+                g2d.setColor(Color.RED);
+                g2d.fillOval(centralX, centralY, (TILE_SCALE / 2), (TILE_SCALE / 2));
             }
         }
     }
