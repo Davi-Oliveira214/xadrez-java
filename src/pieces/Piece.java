@@ -6,7 +6,7 @@ import utils.SizesGame;
 import java.awt.*;
 import java.util.List;
 
-public sealed abstract class Piece permits Pawn {
+public sealed abstract class Piece permits Pawn, Tower {
     private int boardX;
     private int boardY;
 
@@ -43,11 +43,40 @@ public sealed abstract class Piece permits Pawn {
         return this.getTEAM() == TeamEnum.FIRST ? -this.getHOMES() : this.getHOMES();
     }
 
+    protected void tradePiece(Piece[][] board, Point move) {
+        int oldX = this.getBoardX();
+        int oldY = this.getBoardY();
+
+        board[move.x][move.y] = board[oldX][oldY];
+        board[oldX][oldY] = null;
+
+        board[move.x][move.y].setBoardX(move.x);
+        board[move.x][move.y].setBoardY(move.y);
+    }
+
+    protected void addLinearMoves(Piece[][] board, List<Point> moves, int newX, int newY) {
+        int x = this.getBoardX() + newX;
+        int y = this.getBoardY() + newY;
+
+        while (x >= 0 && x < 8 && y >= 0 && y < 8) {
+            if (board[x][y] == null) {
+                moves.add(new Point(x, y));
+            } else {
+                if (board[x][y].getTEAM() != this.getTEAM()) {
+                    moves.add(new Point(x, y));
+                }
+
+                break;
+            }
+
+            x += newX;
+            y += newY;
+        }
+    }
+
     public abstract List<Point> moves(Piece[][] board);
 
-    public abstract boolean mover(Piece[][] board, int newClick);
-
-    public abstract boolean eat(Piece[][] board, int newX, int newY);
+    public abstract boolean move(Piece[][] board, int newX, int newY);
 
     public int getBoardX() {
         return boardX;

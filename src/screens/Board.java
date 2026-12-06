@@ -3,6 +3,7 @@ package screens;
 import enums.TeamEnum;
 import pieces.Pawn;
 import pieces.Piece;
+import pieces.Tower;
 import utils.Generations;
 
 import javax.swing.*;
@@ -15,7 +16,7 @@ import static utils.SizesGame.TILE_SCALE;
 
 public class Board extends JPanel {
     private final Piece[][] board = new Piece[8][8];
-    private boolean click = false;
+    private Piece selectPiece = null;
     private int mousePositionX = 0;
     private int mousePositionY = 0;
     private TeamEnum teamOn = TeamEnum.FIRST;
@@ -24,10 +25,13 @@ public class Board extends JPanel {
         this.setPreferredSize(DIMENSION);
 
         Generations.forEachTile((x, y) -> {
-            if (y == 1 || y == 6) board[x][y] = new Pawn(x, y, y == 1 ? TeamEnum.SECOND : TeamEnum.FIRST);
+            if (y == 1) board[x][y] = new Pawn(x, y, TeamEnum.SECOND);
+            if ((y == 0 && x == 0) || (y == 0 && x == 7)) board[x][y] = new Tower(x, y, TeamEnum.SECOND);
+
+            if (y == 6) board[x][y] = new Pawn(x, y, TeamEnum.FIRST);
+            if ((y == 7 && x == 0) || (y == 7 && x == 7)) board[x][y] = new Tower(x, y, TeamEnum.FIRST);
         });
 
-        final Piece[] piece = {null};
         this.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -37,21 +41,24 @@ public class Board extends JPanel {
                 mousePositionX = mouseX / TILE_SCALE;
                 mousePositionY = mouseY / TILE_SCALE;
 
-                if (board[mousePositionX][mousePositionY] != null && board[mousePositionX][mousePositionY].getTEAM() == teamOn) {
-                    piece[0] = board[mousePositionX][mousePositionY];
-                    click = !click;
+                if (verifyPiece(board[mousePositionX][mousePositionY], teamOn)) {
+                    selectPiece = selectPiece == null ? board[mousePositionX][mousePositionY] : null;
                 }
 
-                if (piece[0] != null && click) {
-                    if (piece[0].eat(board, mousePositionX, mousePositionY) || piece[0].mover(board, mousePositionY)) {
-                        click = !click;
+                if (selectPiece != null) {
+                    if (selectPiece.move(board, mousePositionX, mousePositionY)) {
                         teamOn = teamOn == TeamEnum.FIRST ? TeamEnum.SECOND : TeamEnum.FIRST;
+                        selectPiece = null;
                     }
                 }
 
                 repaint();
             }
         });
+    }
+
+    private boolean verifyPiece(Piece piece, TeamEnum teamOn) {
+        return piece != null && piece.getTEAM() == teamOn;
     }
 
     @Override
@@ -64,6 +71,6 @@ public class Board extends JPanel {
 
         Generations.generationPieces(g2d, board);
 
-        Generations.generationMoves(g2d, this.board, mousePositionX, mousePositionY, click, teamOn);
+        Generations.generationMoves(g2d, this.board, this.mousePositionX, this.mousePositionY, this.selectPiece, this.teamOn);
     }
 }

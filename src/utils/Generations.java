@@ -37,9 +37,10 @@ public class Generations {
         });
     }
 
-    public static void generationMoves(Graphics2D g2d, Piece[][] board, int positionX, int positionY, boolean click, TeamEnum teamOn) {
+    public static void generationMoves(Graphics2D g2d, Piece[][] board, int positionX, int positionY, Piece piece, TeamEnum teamOn) {
         var nullAndTeam = board[positionX][positionY] != null && board[positionX][positionY].getTEAM() == teamOn;
-        if (click && nullAndTeam) {
+
+        if (piece != null && nullAndTeam) {
             for (Point moves : board[positionX][positionY].moves(board)) {
                 int centralX = ((TILE_SCALE / 4) + (TILE_SCALE * moves.x));
                 int centralY = ((TILE_SCALE / 4) + (TILE_SCALE * moves.y));

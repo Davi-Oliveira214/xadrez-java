@@ -39,39 +39,10 @@ public final class Pawn extends Piece {
     }
 
     @Override
-    public boolean mover(Piece[][] board, int newClick) {
+    public boolean move(Piece[][] board, int newX, int newY) {
         for (Point move : moves(board)) {
-            if (move.y >= 0 && move.y < 8 && board[move.x][move.y] == null && newClick == move.y) {
-                int oldX = this.getBoardX();
-                int oldY = this.getBoardY();
-
-                board[move.x][move.y] = board[oldX][oldY];
-                board[oldX][oldY] = null;
-
-                board[move.x][move.y].setBoardX(move.x);
-                board[move.x][move.y].setBoardY(move.y);
-
-                if (firstMove) firstMove = false;
-
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    @Override
-    public boolean eat(Piece[][] board, int newX, int newY) {
-        for (Point move : moves(board)) {
-            if (move.y >= 0 && move.y < 8 && board[move.x][move.y] != null && newX == move.x && newY == move.y) {
-                int oldX = this.getBoardX();
-                int oldY = this.getBoardY();
-
-                board[move.x][move.y] = board[oldX][oldY];
-                board[oldX][oldY] = null;
-
-                board[move.x][move.y].setBoardX(move.x);
-                board[move.x][move.y].setBoardY(move.y);
+            if (this.verifyNumber(move.x) && newX == move.x && newY == move.y) {
+                this.tradePiece(board, move);
 
                 if (firstMove) firstMove = false;
 
