@@ -43,9 +43,9 @@ public class Board extends JPanel {
                 }
 
                 if (piece[0] != null && click) {
-                    if (piece[0].eat(board, mousePositionX, mousePositionY) || piece[0][0].mover(board, mousePositionY)) {
-                        teamOn = teamOn == TeamEnum.FIRST ? TeamEnum.SECOND : TeamEnum.FIRST;
+                    if (piece[0].eat(board, mousePositionX, mousePositionY) || piece[0].mover(board, mousePositionY)) {
                         click = !click;
+                        teamOn = teamOn == TeamEnum.FIRST ? TeamEnum.SECOND : TeamEnum.FIRST;
                     }
                 }
 
@@ -64,15 +64,6 @@ public class Board extends JPanel {
 
         Generations.generationPieces(g2d, board);
 
-        var nullAndTeam = this.board[mousePositionX][mousePositionY] != null && this.board[mousePositionX][mousePositionY].getTEAM() == teamOn;
-        if (click && nullAndTeam) {
-            for (Point moves : this.board[mousePositionX][mousePositionY].moves(this.board)) {
-                int centralX = ((TILE_SCALE / 4) + (TILE_SCALE * moves.x));
-                int centralY = ((TILE_SCALE / 4) + (TILE_SCALE * moves.y));
-
-                g2d.setColor(Color.GRAY);
-                g2d.fillOval(centralX, centralY, (TILE_SCALE / 2), (TILE_SCALE / 2));
-            }
-        }
+        Generations.generationMoves(g2d, this.board, mousePositionX, mousePositionY, click, teamOn);
     }
 }

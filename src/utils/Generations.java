@@ -37,6 +37,19 @@ public class Generations {
         });
     }
 
+    public static void generationMoves(Graphics2D g2d, Piece[][] board, int positionX, int positionY, boolean click, TeamEnum teamOn) {
+        var nullAndTeam = board[positionX][positionY] != null && board[positionX][positionY].getTEAM() == teamOn;
+        if (click && nullAndTeam) {
+            for (Point moves : board[positionX][positionY].moves(board)) {
+                int centralX = ((TILE_SCALE / 4) + (TILE_SCALE * moves.x));
+                int centralY = ((TILE_SCALE / 4) + (TILE_SCALE * moves.y));
+
+                g2d.setColor(Color.GRAY);
+                g2d.fillOval(centralX, centralY, (TILE_SCALE / 2), (TILE_SCALE / 2));
+            }
+        }
+    }
+
     public static void forEachTile(BiConsumer<Integer, Integer> action) {
         for (int x = 0; x < TILES; x++) {
             for (int y = 0; y < TILES; y++) {
