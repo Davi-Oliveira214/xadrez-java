@@ -1,8 +1,8 @@
 package enums;
 
 public enum TeamEnum {
-    WHITE("brancas"),
-    BLACK("preto");
+    FIRST("branco"),
+    SECOND("preto");
 
     private final String colorTeam;
 

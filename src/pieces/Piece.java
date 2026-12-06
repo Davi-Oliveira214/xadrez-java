@@ -36,8 +36,11 @@ public sealed abstract class Piece permits Pawn {
         return board[x][y] == null;
     }
 
+    /**
+     * Verifica qual time é a direção
+     */
     protected int verifyDirectionTeam() {
-        return this.getTEAM() == TeamEnum.BLACK ? this.getHOMES() : -this.getHOMES();
+        return this.getTEAM() == TeamEnum.FIRST ? -this.getHOMES() : this.getHOMES();
     }
 
     public abstract List<Point> moves(Piece[][] board);
