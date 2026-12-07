@@ -6,7 +6,7 @@ import utils.SizesGame;
 import java.awt.*;
 import java.util.List;
 
-public sealed abstract class Piece permits Pawn, Tower {
+public sealed abstract class Piece permits Pawn, Tower, Bishop {
     private int boardX;
     private int boardY;
 
