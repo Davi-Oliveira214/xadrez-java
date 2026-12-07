@@ -6,7 +6,7 @@ import utils.SizesGame;
 import java.awt.*;
 import java.util.List;
 
-public sealed abstract class Piece permits Pawn, Tower, Bishop {
+public sealed abstract class Piece permits Pawn, Tower, Bishop, Horse {
     private int boardX;
     private int boardY;
 
@@ -33,7 +33,7 @@ public sealed abstract class Piece permits Pawn, Tower, Bishop {
      * Verifica se a posição do X e Y do tabuleiro é vazia (null)
      */
     protected boolean verifyBoardIsNull(Piece[][] board, int x, int y) {
-        return board[x][y] == null;
+        return board[x][y] == null || board[x][y].getTEAM() != this.getTEAM();
     }
 
     /**

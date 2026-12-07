@@ -1,10 +1,7 @@
 package screens;
 
 import enums.TeamEnum;
-import pieces.Bishop;
-import pieces.Pawn;
-import pieces.Piece;
-import pieces.Tower;
+import pieces.*;
 import utils.Generations;
 
 import javax.swing.*;
@@ -29,11 +26,14 @@ public class Board extends JPanel {
             if (y == 1) board[x][y] = new Pawn(x, y, TeamEnum.SECOND);
             if ((y == 0 && x == 0) || (y == 0 && x == 7)) board[x][y] = new Tower(x, y, TeamEnum.SECOND);
             if ((y == 0) && (x == 2) || (y == 0) && (x == 5)) board[x][y] = new Bishop(x, y, TeamEnum.SECOND);
+            if ((y == 0 && x == 1) || (y == 0 && x == 6)) board[x][y] = new Horse(x, y, TeamEnum.SECOND);
 
             if (y == 6) board[x][y] = new Pawn(x, y, TeamEnum.FIRST);
             if ((y == 7 && x == 0) || (y == 7 && x == 7)) board[x][y] = new Tower(x, y, TeamEnum.FIRST);
             if ((y == 7) && (x == 2) || (y == 7) && (x == 5)) board[x][y] = new Bishop(x, y, TeamEnum.FIRST);
+            if ((y == 7 && x == 1) || (y == 7 && x == 6)) board[x][y] = new Horse(x, y, TeamEnum.FIRST);
         });
+
 
         this.addMouseListener(new MouseAdapter() {
             @Override
