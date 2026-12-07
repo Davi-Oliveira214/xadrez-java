@@ -36,13 +36,6 @@ public sealed abstract class Piece permits Pawn, Tower, Bishop, Horse {
         return board[x][y] == null || board[x][y].getTEAM() != this.getTEAM();
     }
 
-    /**
-     * Verifica qual time é a direção
-     */
-    protected int verifyDirectionTeam() {
-        return this.getTEAM() == TeamEnum.FIRST ? -this.getHOMES() : this.getHOMES();
-    }
-
     protected void tradePiece(Piece[][] board, Point move) {
         int oldX = this.getBoardX();
         int oldY = this.getBoardY();
