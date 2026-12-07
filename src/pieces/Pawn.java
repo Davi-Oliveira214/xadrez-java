@@ -20,19 +20,22 @@ public final class Pawn extends Piece {
         int direction = this.getTEAM() == TeamEnum.FIRST ? -this.getHOMES() : this.getHOMES();
 
         int nextY = this.getBoardY() + direction;
-        int nextRightX = this.getBoardX() + direction;
-        int nextLeftX = this.getBoardX() - direction;
 
-        if (board[this.getBoardX()][nextY] == null) {
-            if (this.firstMove) moves.add(new Point(this.getBoardX(), nextY + direction));
+        if (this.verifyNumber(nextY) && this.verifyBoardIsNull(board, this.getBoardX(), nextY)) {
             moves.add(new Point(this.getBoardX(), nextY));
+
+            int doubleY = nextY + direction;
+
+            if (firstMove && verifyNumber(doubleY) && this.verifyBoardIsNull(board, this.getBoardX(), doubleY))
+                moves.add(new Point(this.getBoardX(), doubleY));
         }
 
-        if (this.verifyNumber(nextRightX) && board[nextRightX][nextY] != null && board[nextRightX][nextY].getTEAM() != this.getTEAM())
-            moves.add(new Point(nextRightX, nextY));
+        for (int side : new int[]{1, -1}) {
+            int attackX = this.getBoardX() + side;
 
-        if (this.verifyNumber(nextLeftX) && board[nextLeftX][nextY] != null && board[nextLeftX][nextY].getTEAM() != this.getTEAM())
-            moves.add(new Point(nextLeftX, nextY));
+            if (this.verifyNumber(attackX) && !verifyBoardIsNull(board, attackX, nextY) && this.isOpponentPiece(board, attackX, nextY))
+                moves.add(new Point(attackX, nextY));
+        }
 
         return moves;
     }
@@ -41,7 +44,7 @@ public final class Pawn extends Piece {
     public boolean move(Piece[][] board, int newX, int newY) {
         for (Point move : moves(board)) {
             if (this.verifyNumber(move.x) && newX == move.x && newY == move.y) {
-                this.tradePiece(board, move);
+                this.movePiece(board, move);
 
                 if (firstMove) firstMove = false;
 

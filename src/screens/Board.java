@@ -24,16 +24,16 @@ public class Board extends JPanel {
 
         Generations.forEachTile((x, y) -> {
             if (y == 1) board[x][y] = new Pawn(x, y, TeamEnum.SECOND);
-            if ((y == 0 && x == 0) || (y == 0 && x == 7)) board[x][y] = new Tower(x, y, TeamEnum.SECOND);
-            if ((y == 0) && (x == 2) || (y == 0) && (x == 5)) board[x][y] = new Bishop(x, y, TeamEnum.SECOND);
-            if ((y == 0 && x == 1) || (y == 0 && x == 6)) board[x][y] = new Horse(x, y, TeamEnum.SECOND);
-
             if (y == 6) board[x][y] = new Pawn(x, y, TeamEnum.FIRST);
-            if ((y == 7 && x == 0) || (y == 7 && x == 7)) board[x][y] = new Tower(x, y, TeamEnum.FIRST);
-            if ((y == 7) && (x == 2) || (y == 7) && (x == 5)) board[x][y] = new Bishop(x, y, TeamEnum.FIRST);
-            if ((y == 7 && x == 1) || (y == 7 && x == 6)) board[x][y] = new Horse(x, y, TeamEnum.FIRST);
-        });
 
+            if (y == 0 || y == 7) {
+                TeamEnum team = y == 0 ? TeamEnum.SECOND : TeamEnum.FIRST;
+
+                if (x == 0 || x == 7) board[x][y] = new Tower(x, y, team);
+                else if (x == 1 || x == 6) board[x][y] = new Horse(x, y, team);
+                else if (x == 2 || x == 5) board[x][y] = new Bishop(x, y, team);
+            }
+        });
 
         this.addMouseListener(new MouseAdapter() {
             @Override
@@ -45,7 +45,7 @@ public class Board extends JPanel {
                 mousePositionY = mouseY / TILE_SCALE;
 
                 if (verifyPiece(board[mousePositionX][mousePositionY], teamOn)) {
-                    selectPiece = selectPiece == null ? board[mousePositionX][mousePositionY] : null;
+                    selectPiece = board[mousePositionX][mousePositionY];
                 }
 
                 if (selectPiece != null) {

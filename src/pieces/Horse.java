@@ -29,24 +29,15 @@ public final class Horse extends Piece {
             int realX = x + offset[0];
             int realY = y + offset[1];
 
-            if (this.verifyNumber(realX) && this.verifyNumber(realY) && this.verifyBoardIsNull(board, realX, realY)) {
+            if (this.verifyNumber(realX) && this.verifyNumber(realY) && this.verifyBoardIsNull(board, realX, realY))
                 moves.add(new Point(realX, realY));
-            }
         }
 
         return moves;
     }
 
     @Override
-    public boolean move(Piece[][] board, int newX, int newY) {
-        for (Point move : this.moves(board)) {
-            if (move.x == newX && move.y == newY) {
-                this.tradePiece(board, move);
-
-                return true;
-            }
-        }
-
-        return false;
+    protected boolean verifyBoardIsNull(Piece[][] board, int x, int y) {
+        return board[x][y] == null || board[x][y].getTEAM() != this.getTEAM();
     }
 }

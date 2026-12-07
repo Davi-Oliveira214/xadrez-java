@@ -1,10 +1,12 @@
 package pieces;
 
 import enums.TeamEnum;
-import utils.SizesGame;
 
 import java.awt.*;
 import java.util.List;
+
+import static utils.SizesGame.TILES;
+import static utils.SizesGame.TILE_SCALE;
 
 public sealed abstract class Piece permits Pawn, Tower, Bishop, Horse {
     private int boardX;
@@ -23,35 +25,91 @@ public sealed abstract class Piece permits Pawn, Tower, Bishop, Horse {
     }
 
     /**
-     * Verifica se o número é maior que ou igual a 0 e menor que o máximo de TIJOLOS (TILES)
+     * Verifica se um índice está dentro dos limites do tabuleiro.
+     *
+     * @param number índice a ser validado
+     * @return true se o valor estiver entre 0 (inclusive) e TILES (exclusive)
      */
     protected boolean verifyNumber(int number) {
-        return (number >= 0) && (number < SizesGame.TILES);
+        return (number >= 0) && (number < TILES);
     }
 
     /**
-     * Verifica se a posição do X e Y do tabuleiro é vazia (null)
+     * Verifica se a posição informada está vazia.
+     *
+     * @param board tabuleiro do jogo
+     * @param x     coordenada X
+     * @param y     coordenada Y
+     * @return true se não houver nenhuma peça na posição
      */
     protected boolean verifyBoardIsNull(Piece[][] board, int x, int y) {
-        return board[x][y] == null || board[x][y].getTEAM() != this.getTEAM();
+        return board[x][y] == null;
     }
 
-    protected void tradePiece(Piece[][] board, Point move) {
-        int oldX = this.getBoardX();
-        int oldY = this.getBoardY();
-
-        board[move.x][move.y] = board[oldX][oldY];
-        board[oldX][oldY] = null;
-
-        board[move.x][move.y].setBoardX(move.x);
-        board[move.x][move.y].setBoardY(move.y);
+    /**
+     * Verifica se a peça localizada na posição informada
+     * pertence ao time adversário.
+     *
+     * @param board tabuleiro do jogo
+     * @param x     coordenada X
+     * @param y     coordenada Y
+     * @return true se a peça for do time oponente
+     */
+    protected boolean isOpponentPiece(Piece[][] board, int x, int y) {
+        return board[x][y].getTEAM() != this.getTEAM();
     }
 
+    /**
+     * Move a peça para a posição informada e atualiza
+     * suas coordenadas no tabuleiro.
+     *
+     * @param board tabuleiro do jogo
+     * @param move  posição de destino
+     */
+    protected void movePiece(Piece[][] board, Point move) {
+        board[this.getBoardX()][this.getBoardY()] = null;
+
+        this.setBoardX(move.x);
+        this.setBoardY(move.y);
+
+        board[move.x][move.y] = this;
+    }
+
+    /**
+     * Tenta mover a peça para a posição informada.
+     *
+     * @param board tabuleiro do jogo
+     * @param newX  coordenada X de destino
+     * @param newY  coordenada Y de destino
+     * @return true se o movimento for válido e realizado
+     */
+    public boolean move(Piece[][] board, int newX, int newY) {
+        for (Point move : moves(board)) {
+            if (this.verifyNumber(move.x) && newX == move.x && newY == move.y) {
+                this.movePiece(board, move);
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Adiciona movimentos lineares em uma direção até
+     * encontrar o limite do tabuleiro ou outra peça.
+     * Utilizado por Torre e Bispo.
+     *
+     * @param board tabuleiro do jogo
+     * @param moves lista de movimentos válidos
+     * @param newX  incremento da coordenada X
+     * @param newY  incremento da coordenada Y
+     */
     protected void addLinearMoves(Piece[][] board, List<Point> moves, int newX, int newY) {
         int x = this.getBoardX() + newX;
         int y = this.getBoardY() + newY;
 
-        while (x >= 0 && x < 8 && y >= 0 && y < 8) {
+        while (x >= 0 && x < TILES && y >= 0 && y < TILES) {
             if (board[x][y] == null) {
                 moves.add(new Point(x, y));
             } else {
@@ -68,8 +126,6 @@ public sealed abstract class Piece permits Pawn, Tower, Bishop, Horse {
     }
 
     public abstract List<Point> moves(Piece[][] board);
-
-    public abstract boolean move(Piece[][] board, int newX, int newY);
 
     public int getBoardX() {
         return boardX;
@@ -100,6 +156,6 @@ public sealed abstract class Piece permits Pawn, Tower, Bishop, Horse {
     }
 
     public int getSize() {
-        return (int) (SizesGame.TILE_SCALE / 1.2);
+        return (int) (TILE_SCALE / 1.2);
     }
 }
