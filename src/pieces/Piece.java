@@ -8,7 +8,7 @@ import java.util.List;
 import static utils.SizesGame.TILES;
 import static utils.SizesGame.TILE_SCALE;
 
-public sealed abstract class Piece permits Pawn, Tower, Bishop, Horse {
+public sealed abstract class Piece permits Pawn, Tower, Bishop, Horse, Queen {
     private int boardX;
     private int boardY;
 

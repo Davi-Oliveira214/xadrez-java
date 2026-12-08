@@ -32,6 +32,7 @@ public class Board extends JPanel {
                 if (x == 0 || x == 7) board[x][y] = new Tower(x, y, team);
                 else if (x == 1 || x == 6) board[x][y] = new Horse(x, y, team);
                 else if (x == 2 || x == 5) board[x][y] = new Bishop(x, y, team);
+                else if (x == 3) board[x][y] = new Queen(x, y, team);
             }
         });
 
