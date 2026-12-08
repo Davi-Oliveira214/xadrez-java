@@ -18,9 +18,11 @@ public class Board extends JPanel {
     private int mousePositionX = 0;
     private int mousePositionY = 0;
     private TeamEnum teamOn = TeamEnum.FIRST;
+    public static boolean gameOver;
 
-    public Board() {
+    public Board(Screen screen) {
         this.setPreferredSize(DIMENSION);
+        gameOver = false;
 
         Generations.forEachTile((x, y) -> {
             if (y == 1) board[x][y] = new Pawn(x, y, TeamEnum.SECOND);
@@ -33,6 +35,7 @@ public class Board extends JPanel {
                 else if (x == 1 || x == 6) board[x][y] = new Horse(x, y, team);
                 else if (x == 2 || x == 5) board[x][y] = new Bishop(x, y, team);
                 else if (x == 3) board[x][y] = new Queen(x, y, team);
+                else if (x == 4) board[x][y] = new King(x, y, team);
             }
         });
 
@@ -55,6 +58,8 @@ public class Board extends JPanel {
                         selectPiece = null;
                     }
                 }
+
+                if (gameOver) screen.reloadScreen();
 
                 repaint();
             }

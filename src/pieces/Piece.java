@@ -1,6 +1,7 @@
 package pieces;
 
 import enums.TeamEnum;
+import screens.Board;
 
 import java.awt.*;
 import java.util.List;
@@ -8,7 +9,7 @@ import java.util.List;
 import static utils.SizesGame.TILES;
 import static utils.SizesGame.TILE_SCALE;
 
-public sealed abstract class Piece permits Pawn, Tower, Bishop, Horse, Queen {
+public sealed abstract class Piece permits Pawn, Tower, Bishop, Horse, Queen, King {
     private int boardX;
     private int boardY;
 
@@ -72,7 +73,13 @@ public sealed abstract class Piece permits Pawn, Tower, Bishop, Horse, Queen {
         this.setBoardX(move.x);
         this.setBoardY(move.y);
 
+        if (checkMate(board[move.x][move.y])) Board.gameOver = true;
+
         board[move.x][move.y] = this;
+    }
+
+    public boolean checkMate(Piece piece) {
+        return piece instanceof King;
     }
 
     /**
